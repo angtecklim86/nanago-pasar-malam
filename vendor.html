@@ -79,12 +79,40 @@ button{cursor:pointer;border:0;border-radius:12px;padding:13px 8px;font-size:14p
 <p class="muted" style="text-align:center">NaNaGo Pasar Malam · Vendor Demo</p>
 </main>
 
-<script>
-function setStatus(status,button){
-document.querySelectorAll('.statuses button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
-const names={open:'营业中',closed:'已收摊',paused:'暂停接单'};
-document.getElementById('statusText').textContent='目前状态：'+names[status]+'（演示）';
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>const SUPABASE_URL = 'https://icobldibjtmyqlajrqmm.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_cSfCE-ikDISGmv0E7jZdsw_waFTL5wd';
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+const AHBOY_VENDOR_ID = '5838ebeb-5c81-4fb1-83de-060bc4bc62d1';
+async function setStatus(status, button) {
+  const names = {
+    open: '营业中',
+    closed: '已收摊',
+    paused: '暂停接单'
+  };
+
+  const { error } = await supabaseClient
+    .from('vendors')
+    .update({ status: status })
+    .eq('id', AHBOY_VENDOR_ID);
+
+  if (error) {
+    alert('状态更新失败：' + error.message);
+    return;
+  }
+
+  document.querySelectorAll('.statuses button')
+    .forEach(b => b.classList.remove('active'));
+
+  button.classList.add('active');
+
+  document.getElementById('statusText').textContent =
+    '目前状态：' + names[status];
+
+  alert('摊位状态更新成功！');
 }
   function playOrderSound() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
